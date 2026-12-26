@@ -1,7 +1,7 @@
 {
   "name": "daniu-ai-agents",
   "version": "0.1.0",
-  "description": "DaNiu-AI Agents — the integrated client shell: a pluggable subsystem menu bar (second top bar) where you can add as many agent subsystems as you want.",
+  "description": "DaNiu-AI Agents — the shell of the AI integrated-agent building: a pluggable subsystem menu bar (second top bar) where one slot houses one agent, driven by the AutoBuddy foundation.",
   "license": "Apache-2.0",
   "private": false,
   "engines": {
@@ -15,7 +15,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ai-autobuddy/daniu-ai-agents.git"
+    "url": "https://github.com/ai-autobuddy/DaNiu-AI-Agents.git"
   },
   "homepage": "https://www.daniu-ai.com/",
   "keywords": [

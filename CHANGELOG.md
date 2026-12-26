@@ -4,6 +4,17 @@
 
 ---
 
+## [未发布] · 2026-12-27
+
+### 变更
+
+▪ **仓库改名**：`daniu-ai-agents` → `DaNiu-AI-Agents`（GitHub 仓库名与本地 remote 同步；旧链接由 GitHub 自动重定向）
+▪ **品牌图标换新**：`shell/assets/logo.svg`（占位）→ `shell/assets/logo.png`（128×128，4 KB；源图 1254×1254 / 62 KB，压缩 93%）；`shell/index.html` 的 favicon 与顶栏品牌标同步切换
+▪ **README 重写（中英双语）**：按框架仓 `autobuddy-framework` 的专业标准重排（页首 logo ＋ 徽标 ＋ 项目速览 ＋ 目录 ＋ 十五章正文），叙事侧重「AI 集成智能体大厦 · 由 AutoBuddy 底座驱动生态建设」
+▪ 互链与元数据同步：`package.json` 仓库地址与描述、`.github/ISSUE_TEMPLATE/config.yml` 链接、`CONTRIBUTING.md` 仓名
+
+---
+
 ## [0.1.0] · 2026-12-26
 
 首个公开版本：集成客户端外壳（排版基座 + 子系统插拔规范）。

@@ -1,10 +1,10 @@
 blank_issues_enabled: false
 contact_links:
   - name: 报告安全漏洞（私密）
-    url: https://github.com/ai-autobuddy/daniu-ai-agents/security/advisories/new
+    url: https://github.com/ai-autobuddy/DaNiu-AI-Agents/security/advisories/new
     about: 请勿开公开 Issue。走 GitHub 私密安全公告。
   - name: 先读接入文档
-    url: https://github.com/ai-autobuddy/daniu-ai-agents/blob/main/docs/add-a-subsystem.md
+    url: https://github.com/ai-autobuddy/DaNiu-AI-Agents/blob/main/docs/add-a-subsystem.md
     about: 三步把智能体挂进顶栏；字段全表见 docs/subsystem-manifest.md。
   - name: 框架层（能力）仓库
     url: https://github.com/ai-autobuddy/autobuddy-framework

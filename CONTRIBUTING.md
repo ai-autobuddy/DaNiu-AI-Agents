@@ -8,7 +8,7 @@
 
 | 想改什么 | 去哪个仓 |
 |---|---|
-| 顶栏 / 菜单 / 路由 / 主题 / 语言包 / 注册表字段 | **本仓** `daniu-ai-agents` |
+| 顶栏 / 菜单 / 路由 / 主题 / 语言包 / 注册表字段 | **本仓** `DaNiu-AI-Agents` |
 | 任务总线 / 调度 / 编排 / 通知 / 权限闸 / 自愈 | [`autobuddy-framework`](https://github.com/ai-autobuddy/autobuddy-framework) |
 
 本仓不实现任何「能力」，只负责「壳与排版」。请不要往里加调度/模型路由类代码。
