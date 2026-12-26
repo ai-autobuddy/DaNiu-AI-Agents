@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>首页 · DaNiu-AI Agents</title>
+<style>
+  :root{
+    --bg:#0a0c15; --panel:rgba(18,20,31,.65); --text:#e8edf5; --dim:#a0a8c0;
+    --accent:#00e5ff; --accent-2:#7c4dff; --line:rgba(0,229,255,.15);
+  }
+  html[data-theme="light"]{
+    --bg:#f6f8fc; --panel:rgba(255,255,255,.92); --text:#1b2330; --dim:#5a6b82;
+    --accent:#0a84ff; --accent-2:#6b4dff; --line:rgba(10,132,255,.22);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);padding:32px 24px;
+    font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+  .wrap{max-width:900px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:16px}
+  h1{font-size:20px;margin-bottom:8px;color:var(--accent)}
+  h2{font-size:15px;margin-bottom:10px}
+  p{color:var(--dim);font-size:13px;line-height:1.8}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+  .step{border:1px solid var(--line);border-radius:10px;padding:14px}
+  .step b{display:block;font-size:13px;color:var(--accent);margin-bottom:4px}
+  code{font-family:Consolas,monospace;font-size:12px;color:var(--accent-2);word-break:break-all}
+  pre{margin-top:10px;padding:12px;border-radius:8px;background:rgba(255,255,255,.04);
+    border:1px solid var(--line);font-family:Consolas,monospace;font-size:11.5px;
+    color:var(--text);line-height:1.7;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>这是一个「一个壳装很多智能体」的外壳</h1>
+    <p>顶栏第一行是<b>壳自身能力</b>（浏览器 / 操作权限 / 编辑 / 窗口 …）；第二行就是<b>子系统菜单栏</b> ——
+       它读 <code>config/subsystems.json</code> 渲染，你有多少个智能体，它就有多少个格子。</p>
+  </div>
+
+  <div class="card">
+    <h2>三步加一个自己的智能体</h2>
+    <div class="steps">
+      <div class="step"><b>① 放页面</b><p>把 <code>index.html</code> 放进 <code>subsystems/&lt;你的id&gt;/</code></p></div>
+      <div class="step"><b>② 加注册项</b><p>在 <code>config/subsystems.json</code> 的 <code>subsystems</code> 数组里加一条</p></div>
+      <div class="step"><b>③ 刷新</b><p>顶栏就多出一格，点开即进你的智能体</p></div>
+    </div>
+    <pre>{
+  "id": "my-agent",
+  "name": "我的智能体",
+  "icon": "fa-robot",
+  "path": "subsystems/my-agent/index.html",
+  "desc": "一句话说明它干什么",
+  "enabled": true,
+  "order": 4,
+  "public": true
+}</pre>
+    <p style="margin-top:10px">字段全表与可选字段（<code>badge</code> / <code>cmd</code> 指挥词 等）见
+       <code>docs/subsystem-manifest.md</code>。</p>
+  </div>
+</div>
+</body>
+</html>

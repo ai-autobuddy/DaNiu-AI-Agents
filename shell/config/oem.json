@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "oem": {
+    "enabled": false,
+    "brandName": "DaNiu-AI",
+    "brandTag": "Agents",
+    "copyrightCompany": "Your Company",
+    "systemName": "DaNiu-AI Agents"
+  }
+}

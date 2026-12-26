@@ -1,0 +1,15 @@
+name: 提个建议
+description: 排版 / 接入体验 / 新能力
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你的想法
+      description: 想解决什么问题，期望是什么样
+    validations:
+      required: true
+  - type: textarea
+    id: alt
+    attributes:
+      label: 考虑过的替代方案

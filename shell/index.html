@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>DaNiu-AI Agents · 集成客户端外壳</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+
+<!-- 本地图标字体（Font Awesome Free 6.5.1 · MIT / CC BY 4.0 / SIL OFL 1.1） -->
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+
+<style>
+/* ============================================================
+   DaNiu-AI Agents · 集成客户端外壳
+   这是「一个壳装很多子系统智能体」的最小可运行基座：
+     · 顶部菜单栏（壳自身能力：浏览器 / 操作权限 / 编辑 / 窗口 / 帮助 / 关于）
+     · 子系统菜单栏（navMenu）—— 第二个顶栏，读 config/subsystems.json 渲染
+     · 子系统视图区（iframe 切换）
+     · 主题变量（5 档可选）、OEM 品牌可替换
+   要加自己的智能体：把页面放进 subsystems/<id>/index.html，
+   在 config/subsystems.json 加一条注册项即可 —— 见 docs/add-a-subsystem.md
+   ============================================================ */
+
+/* ---------- 主题：默认深色 ---------- */
+:root{
+  --bg:#0a0c15; --bg-2:#12141f; --bg-panel:rgba(18,20,31,.6);
+  --text:#e0e0e0; --text-dim:#8a8aa8; --text-muted:#6b7a8f;
+  --accent:#00e5ff; --accent-2:#7c4dff;
+  --line:rgba(0,229,255,.15); --line-soft:rgba(255,255,255,.06);
+  --topbar-h:44px; --menubar-h:32px; --ws-scale:.8;
+  --radius:4px;
+}
+/* 浅色主题（data-theme="light"） */
+html[data-theme="light"]{
+  --bg:#f6f8fc; --bg-2:#ffffff; --bg-panel:rgba(255,255,255,.9);
+  --text:#1b2330; --text-dim:#5a6b82; --text-muted:#7a879b;
+  --accent:#0a84ff; --accent-2:#6b4dff;
+  --line:rgba(10,132,255,.22); --line-soft:rgba(15,30,60,.10);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--bg);color:var(--text);overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh}
+
+/* ===== 顶部菜单栏（壳自身能力，32px） ===== */
+.app-menubar{
+  display:flex;align-items:center;height:var(--menubar-h);min-height:var(--menubar-h);flex-shrink:0;
+  background:var(--bg);border-bottom:1px solid var(--line-soft);
+  padding:0 12px 0 6px;position:relative;z-index:1001;user-select:none;
+}
+.mb-brand{display:flex;align-items:center;gap:5px;flex-shrink:0;height:32px;padding:0 9px 0 2px;
+  border-right:1px solid var(--line-soft);margin-right:4px}
+.mb-brand-logo{width:16px;height:16px;flex-shrink:0;object-fit:contain}
+.mb-brand-name{font-size:12px;font-weight:700;white-space:nowrap;color:var(--accent)}
+.mb-brand-tag{font-size:8px;color:var(--accent);white-space:nowrap;opacity:.85}
+.mb-menus{display:flex;align-items:center;gap:0;min-width:0;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.mb-menus::-webkit-scrollbar{display:none}
+.mb-item{background:transparent;border:0;color:var(--text-dim);flex-shrink:0;
+  font-family:inherit;font-size:12px;line-height:30px;height:30px;
+  padding:0 10px;border-radius:var(--radius);cursor:default;white-space:nowrap}
+.mb-item:hover,.mb-item.on{background:rgba(0,229,255,.10);color:var(--text)}
+.mb-item u{text-decoration:none;border-bottom:1px dotted currentColor}
+.mb-ico{width:13px;height:13px;vertical-align:-2px;margin-right:5px;
+  fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.mb-split{display:inline-block;width:1px;height:15px;background:var(--line-soft);
+  margin:0 7px;vertical-align:middle;flex-shrink:0}
+.mb-demo{padding-left:12px;flex-shrink:0;font-size:11px;color:var(--text-muted);white-space:nowrap}
+
+/* 下拉浮层 */
+.mb-pop{position:fixed;z-index:3000;min-width:212px;background:var(--bg-2);
+  border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:5px}
+.mb-pop[hidden]{display:none}
+.mb-row{display:flex;align-items:center;justify-content:space-between;gap:24px;
+  height:30px;padding:0 10px;border-radius:5px;font-size:12.5px;color:var(--text)}
+.mb-row:hover{background:rgba(0,229,255,.14)}
+.mb-row .kbd{font-size:11px;color:var(--text-muted);letter-spacing:.3px}
+.mb-sep{height:1px;margin:4px 8px;background:var(--line-soft)}
+
+/* 弹层 */
+.mb-mask{position:fixed;inset:0;background:rgba(4,6,12,.55);z-index:3500}
+.mb-mask[hidden]{display:none}
+.mb-modal{position:fixed;z-index:3501;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:520px;max-width:calc(100vw - 48px);max-height:calc(100vh - 120px);
+  display:flex;flex-direction:column;background:var(--bg-2);
+  border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+.mb-modal[hidden]{display:none}
+.mb-modal-hd{display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px 12px;border-bottom:1px solid var(--line-soft)}
+.mb-modal-hd h3{font-size:14px;font-weight:600;color:var(--text)}
+.mb-x{background:transparent;border:0;color:var(--text-dim);cursor:pointer;
+  font-size:16px;line-height:1;padding:2px 6px;border-radius:var(--radius)}
+.mb-x:hover{background:var(--line-soft);color:var(--text)}
+.mb-modal-bd{padding:14px 16px;overflow:auto;font-size:12.5px;color:var(--text);line-height:1.75}
+.mb-modal-ft{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px 14px;
+  border-top:1px solid var(--line-soft)}
+.mb-btn{background:transparent;border:1px solid var(--line);color:var(--accent);
+  font-family:inherit;font-size:12.5px;padding:6px 16px;border-radius:6px;cursor:pointer}
+.mb-btn:hover{background:rgba(0,229,255,.12)}
+.mb-btn.primary{background:rgba(0,229,255,.16);border-color:var(--line);color:var(--accent)}
+.mb-pre{margin:0;padding:10px 12px;border-radius:8px;background:var(--line-soft);
+  border:1px solid var(--line-soft);font-family:Consolas,monospace;font-size:11.5px;
+  color:var(--text-dim);white-space:pre-wrap;word-break:break-all;line-height:1.7}
+.mb-note{margin-top:10px;padding:9px 11px;border-radius:8px;
+  background:rgba(0,229,255,.06);border-left:2px solid rgba(0,229,255,.45);
+  color:var(--text-dim);font-size:11.5px;line-height:1.7}
+
+/* ===== 子系统菜单栏（第二个顶栏，44px） ===== */
+.topbar{display:flex;align-items:center;gap:0;background:var(--bg-2);
+  border-bottom:1px solid var(--line);padding:0 6px;z-index:1000;
+  height:var(--topbar-h);min-height:var(--topbar-h);position:relative}
+.nav-wrap{flex:1;min-width:0;position:relative;display:flex;height:100%}
+
+/* 单行横向滚动 + 自绘指示条 + 左右箭头（27 项菜单溢出时的可发现性设计） */
+.topbar-nav{flex:1;min-width:0;display:flex;align-items:center;gap:2px;
+  overflow-x:auto;overflow-y:hidden;height:100%;padding:0 4px 4px;
+  scrollbar-width:none}
+.topbar-nav::-webkit-scrollbar{height:0;width:0}
+.topbar-nav::after{content:'';flex-shrink:0;width:120px}
+.nav-ind{position:absolute;left:0;bottom:0;height:10px;width:0;background:transparent;
+  opacity:0;pointer-events:none;z-index:5;cursor:grab;touch-action:none;
+  transition:opacity .18s ease}
+.nav-ind.on{opacity:1;pointer-events:auto}
+.nav-ind.dragging{cursor:grabbing}
+.nav-ind::before{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;
+  border-radius:3px;background:#a6acb8;transition:background .15s}
+.nav-ind:hover::before{background:#c9ced8}
+.nav-ind.dragging::before{background:var(--accent)}
+.nav-arrow{position:absolute;top:4px;bottom:12px;width:30px;display:none;
+  align-items:center;justify-content:center;margin:0;padding:0;border:0;cursor:pointer;
+  z-index:6;color:var(--accent);background:transparent;transition:color .15s}
+.nav-arrow.show{display:flex}
+.nav-arrow.left{left:0;background:linear-gradient(270deg,rgba(12,14,24,0),rgba(12,14,24,.95) 64%)}
+.nav-arrow.right{right:0;background:linear-gradient(90deg,rgba(12,14,24,0),rgba(12,14,24,.95) 64%)}
+html[data-theme="light"] .nav-arrow.left{background:linear-gradient(270deg,rgba(255,255,255,0),rgba(255,255,255,.97) 62%)}
+html[data-theme="light"] .nav-arrow.right{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.97) 62%)}
+html[data-theme="light"] .nav-arrow svg{filter:none}
+html[data-theme="light"] .nav-arrow:hover{color:var(--accent)}
+.nav-arrow svg{width:16px;height:16px;stroke:currentColor;fill:none;
+  stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 4px rgba(0,229,255,.6))}
+.nav-arrow:hover{color:#fff}
+.nav-arrow.right.show svg{animation:navArrowR 1.1s ease-in-out infinite}
+.nav-arrow.left.show svg{animation:navArrowL 1.1s ease-in-out infinite}
+.nav-arrow:hover svg{animation:none}
+@keyframes navArrowR{0%,100%{transform:translateX(0);opacity:.85}50%{transform:translateX(3px);opacity:1}}
+@keyframes navArrowL{0%,100%{transform:translateX(0);opacity:.85}50%{transform:translateX(-3px);opacity:1}}
+
+/* 子系统菜单项 */
+.nav-item{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;
+  border-radius:var(--radius);border:1px solid var(--line-soft);color:var(--text-dim);
+  cursor:pointer;transition:all .15s;font-size:11px;white-space:nowrap;flex-shrink:0;
+  height:28px;position:relative}
+.nav-item:hover{color:var(--accent);border-color:var(--line);background:rgba(0,229,255,.05)}
+.nav-item.active{color:var(--accent);border-color:rgba(0,229,255,.45);
+  background:rgba(0,229,255,.1);box-shadow:0 0 6px rgba(0,229,255,.12)}
+.nav-item i{font-size:12px;flex-shrink:0}
+.nav-item span{font-weight:500}
+.nav-item.locked{opacity:.4;filter:grayscale(.3)}
+.nav-item.locked .lock-icon{color:#ffa500;font-size:7px}
+.nav-badge{position:absolute;top:-5px;right:-4px;font-size:7px;font-weight:700;color:#fff;
+  padding:0 3px;border-radius:5px;line-height:12px;letter-spacing:.3px;z-index:2;
+  box-shadow:0 1px 2px rgba(0,0,0,.4);white-space:nowrap}
+
+/* ===== 主内容区 ===== */
+.main-content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.page-container{flex:1;overflow:hidden;position:relative}
+.page-container>iframe{width:100%;height:100%;border:none;background:var(--bg)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--accent-2);border-radius:3px}
+
+/* ===== 手机端：汉堡 + 子系统菜单抽屉 ===== */
+.shell-burger{display:none}
+.shell-mask{display:none}
+@media (max-width:760px){
+  .topbar{gap:4px;padding:0 6px;position:relative;z-index:10020;
+    overflow-x:hidden}
+  .shell-burger{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+    order:-1;position:relative;z-index:10060;width:32px;height:30px;margin:0 6px 0 0;
+    padding:0;cursor:pointer;background:transparent;border:1px solid var(--line);
+    border-radius:7px;color:var(--accent)}
+  .shell-burger svg{width:17px;height:17px;stroke:currentColor;fill:none;
+    stroke-width:2;stroke-linecap:round}
+  .topbar-nav{position:fixed;top:0;left:0;bottom:0;width:264px;max-width:82vw;z-index:10030;
+    flex-direction:column;align-items:stretch;gap:2px;padding:52px 8px 12px;
+    overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    background:var(--bg-2);border-right:1px solid var(--line);
+    box-shadow:4px 0 24px rgba(0,0,0,.35);transform:translateX(-105%);transition:transform .22s ease}
+  .topbar-nav::after{display:none}
+  .nav-ind{display:none!important}
+  .topbar-nav.open{transform:translateX(0)}
+  .nav-item{height:38px;flex-shrink:0;border-radius:8px}
+  .shell-mask{position:fixed;inset:0;background:rgba(10,12,21,.06);z-index:10010}
+  .shell-mask.show{display:block}
+  .page-container>iframe{position:absolute;top:0;left:0;
+    width:calc(100% / var(--ws-scale,.8))!important;height:calc(100% / var(--ws-scale,.8))!important;
+    transform:scale(var(--ws-scale,.8));transform-origin:top left}
+}
+@media (max-width:640px){
+  .app-menubar{padding:0 4px}
+  .mb-demo{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 顶部菜单栏：壳自身能力（不是子系统菜单） -->
+  <div class="app-menubar" id="appMenubar">
+    <div class="mb-brand">
+      <img class="mb-brand-logo" src="assets/logo.svg" alt="brand">
+      <span class="mb-brand-name" id="mbBrandName">DaNiu-AI</span>
+      <span class="mb-brand-tag" id="mbBrandTag">Agents</span>
+    </div>
+    <div class="mb-menus" id="mbMenus">
+      <button type="button" class="mb-item mb-ab" data-action="browser" title="壳内浏览器（桌面客户端专属）">
+        <svg class="mb-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6"></circle><path d="M2.4 8h11.2"></path><path d="M8 2.4c1.9 2 1.9 9.2 0 11.2"></path><path d="M8 2.4c-1.9 2-1.9 9.2 0 11.2"></path></svg>浏览器(<u>L</u>)
+      </button>
+      <button type="button" class="mb-item mb-ab" data-action="tool-policy" title="操作权限：三档设置 + 规则表 + 实时审计">
+        <svg class="mb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.1 3.2 4.1v3.5c0 2.6 2 4.8 4.8 6 2.8-1.2 4.8-3.4 4.8-6V4.1L8 2.1z"></path><path d="M6 8.2l1.5 1.5 2.6-2.8"></path></svg>操作权限(<u>C</u>)
+      </button>
+      <span class="mb-split" aria-hidden="true"></span>
+      <button type="button" class="mb-item" data-menu="edit">编辑(<u>E</u>)</button>
+      <button type="button" class="mb-item" data-menu="win">窗口(<u>W</u>)</button>
+      <button type="button" class="mb-item" data-menu="help">帮助(<u>H</u>)</button>
+      <button type="button" class="mb-item" data-menu="about">关于(<u>A</u>)</button>
+      <span class="mb-demo">示例外壳 · 按 docs/add-a-subsystem.md 加你自己的智能体</span>
+    </div>
+  </div>
+
+  <!-- 子系统菜单栏：第二个顶栏，读 config/subsystems.json -->
+  <header class="topbar">
+    <button class="shell-burger" id="shellBurger" type="button" aria-label="菜单">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="nav-wrap">
+      <nav class="topbar-nav" id="navMenu"></nav>
+      <span class="nav-ind" id="navInd" aria-hidden="true"></span>
+      <button class="nav-arrow left" id="navArrowL" type="button" aria-label="菜单向左滚动">
+        <svg viewBox="0 0 24 24"><path d="M11 6l-6 6 6 6M17 6l-6 6 6 6"/></svg>
+      </button>
+      <button class="nav-arrow right" id="navArrowR" type="button" aria-label="菜单向右滚动">
+        <svg viewBox="0 0 24 24"><path d="M7 6l6 6-6 6M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell-mask" id="shellMask"></div>
+
+  <!-- 子系统视图区 -->
+  <main class="main-content">
+    <div class="page-container" id="pageContainer">
+      <iframe id="page-welcome" src="../subsystems/welcome/index.html" style="width:100%;height:100%"></iframe>
+    </div>
+  </main>
+</div>
+
+<!-- 顶部菜单栏的下拉与弹层 -->
+<div class="mb-pop" id="mbPop" hidden></div>
+<div class="mb-mask" id="mbMask" hidden></div>
+<div class="mb-modal" id="mbModal" hidden>
+  <div class="mb-modal-hd"><h3 id="mbModalTitle">提示</h3><button type="button" class="mb-x" id="mbModalX" aria-label="关闭">✕</button></div>
+  <div class="mb-modal-bd" id="mbModalBody"></div>
+  <div class="mb-modal-ft" id="mbModalFt"></div>
+</div>
+
+<!-- 外壳公共能力：主题 5 档 / 事件总线 / 多语言（见 docs/theme-and-oem.md） -->
+<script src="js/theme.js"></script>
+<script src="shared/js/event-bus.js"></script>
+<script src="shared/js/i18n.js"></script>
+<script>Theme.init();</script>
+
+<script>
+/* ============================================================
+   ① 子系统注册表 → 菜单（唯一数据源：config/subsystems.json）
+   字段见 docs/subsystem-manifest.md；必需的只有 id / name / path；
+   order 缺省排最后，public:true 免授权直接解锁。
+   ============================================================ */
+var SUBSYSTEMS = { list: [] };
+
+function isUnlocked(sub) {
+  if (sub.public === true) return true;
+  if (sub.enabled === false) return false;
+  // 没有授权体系的示例外壳：默认全部解锁。
+  // 接入自己的鉴权时改这里（返回 true/false），点未解锁项会落到「预览」分支。
+  return true;
+}
+
+async function loadSubsystems() {
+  try {
+    var res = await fetch('config/subsystems.json', { cache: 'no-store' });
+    var data = await res.json();
+    SUBSYSTEMS.list = (data.subsystems || []).filter(function (s) { return s.enabled !== false; })
+      .sort(function (a, b) { return (a.order || 99) - (b.order || 99); });
+    renderMenu();
+  } catch (e) {
+    console.error('[shell] 读取 config/subsystems.json 失败:', e);
+    var nav = document.getElementById('navMenu');
+    if (nav) nav.innerHTML = '<span class="nav-item locked"><i class="fas fa-triangle-exclamation"></i><span>菜单加载失败</span></span>';
+  }
+}
+
+function renderMenu() {
+  var nav = document.getElementById('navMenu');
+  if (!nav) return;
+  nav.innerHTML = '';
+  SUBSYSTEMS.list.forEach(function (s) {
+    var unlocked = isUnlocked(s);
+    var item = document.createElement('div');
+    item.className = 'nav-item' + (unlocked ? '' : ' locked');
+    item.setAttribute('data-page', s.id);
+    if (s.desc) item.title = s.desc;
+    var badge = '';
+    if (s.badge && unlocked) {
+      badge = '<span class="nav-badge" style="background:' + (s.badgeColor || 'var(--accent)') + '">' + s.badge + '</span>';
+    }
+    var lockIcon = unlocked ? '' : '<i class="fas fa-lock lock-icon"></i>';
+    item.innerHTML = '<i class="fas ' + (s.icon || 'fa-cube') + '"></i><span>' + s.name + '</span>' + badge + lockIcon;
+    item.onclick = function () {
+      document.querySelectorAll('#navMenu .nav-item').forEach(function (n) { n.classList.remove('active'); });
+      item.classList.add('active');
+      if (unlocked) window.loadPage(s.id); else window.loadPreviewPage(s.id, s.name);
+    };
+    nav.appendChild(item);
+  });
+  var first = document.querySelector('#navMenu .nav-item');
+  if (first) first.classList.add('active');
+  if (window.__p4NavScroll && window.__p4NavScroll.update) window.__p4NavScroll.update();
+}
+
+/* ============================================================
+   ② 路由：注册表里的 path 直接就是入口，不再另写一份 pages{}
+   ============================================================ */
+var pageFrames = {};
+
+/* 注册表里的 path 约定「相对仓库根」（subsystems/xxx/index.html），
+   而外壳页本身住在 shell/ 下 —— 这里统一换算成外壳页的相对地址。
+   外链（http/https）与以 / 开头的站内绝对路径原样返回。 */
+function resolvePath(p) {
+  if (!p) return '';
+  if (/^https?:\/\//.test(p) || p.charAt(0) === '/') return p;
+  var seg = location.pathname.split('/');
+  seg.pop();
+  var depth = seg.filter(Boolean).length;
+  return new Array(depth + 1).join('../') + p;
+}
+
+function ensurePageFrame(frameId, src) {
+  var fr = document.getElementById(frameId);
+  if (!fr) {
+    fr = document.createElement('iframe');
+    fr.id = frameId;
+    fr.setAttribute('src', resolvePath(src));
+    fr.style.cssText = 'width:100%;height:100%;border:none;background:transparent;';
+    document.getElementById('pageContainer').appendChild(fr);
+  }
+  return fr;
+}
+function showOnlyFrame(fr) {
+  document.querySelectorAll('#pageContainer > iframe').forEach(function (f) {
+    f.style.display = (f === fr) ? 'block' : 'none';
+  });
+}
+function findSub(id) {
+  for (var i = 0; i < SUBSYSTEMS.list.length; i++) if (SUBSYSTEMS.list[i].id === id) return SUBSYSTEMS.list[i];
+  return null;
+}
+
+window.loadPage = function (pageId) {
+  var s = findSub(pageId);
+  if (!s) { console.error('[shell] 未注册的子系统:', pageId); return; }
+  var title = (s.name || pageId) + ' - ' + (window.__SHELL_BRAND || 'DaNiu-AI');
+  document.title = title;
+  var fr = ensurePageFrame('page-' + pageId, s.path);
+  showOnlyFrame(fr);
+};
+
+window.loadPreviewPage = function (pageId, pageName) {
+  document.title = (pageName || pageId) + ' (预览)';
+  var fr = ensurePageFrame('page-preview-' + pageId, 'subsystems/preview/index.html?id=' + pageId + '&name=' + encodeURIComponent(pageName || pageId));
+  showOnlyFrame(fr);
+};
+
+/* ============================================================
+   ③ 顶栏菜单横向滚动指引（左右箭头 + 自绘指示条，可拖拽）
+   ============================================================ */
+(function () {
+  if (window.__p4NavScroll) { try { window.__p4NavScroll.update(); } catch (_) {} return; }
+  var nav = document.getElementById('navMenu');
+  var aL = document.getElementById('navArrowL');
+  var aR = document.getElementById('navArrowR');
+  var ind = document.getElementById('navInd');
+  var dragging = false;
+  if (!nav || !aL || !aR) return;
+  var THRESH = 2, IND_RATIO = 0.25, IND_MIN = 28;
+
+  function paintInd(max, x) {
+    if (!ind || dragging) return;
+    if (max <= THRESH) { ind.classList.remove('on'); return; }
+    var track = nav.clientWidth;
+    var w = Math.min(track, Math.max(IND_MIN, Math.round(track * IND_RATIO)));
+    var left = Math.round((x / max) * (track - w));
+    ind.style.width = w + 'px';
+    ind.style.transform = 'translateX(' + left + 'px)';
+    ind.classList.add('on');
+  }
+  function update() {
+    var max = nav.scrollWidth - nav.clientWidth;
+    var x = nav.scrollLeft;
+    aL.classList.toggle('show', max > THRESH && x > THRESH);
+    aR.classList.toggle('show', max > THRESH && x < max - THRESH);
+    paintInd(max, x);
+  }
+  function scrollTo(x) {
+    var max = nav.scrollWidth - nav.clientWidth;
+    x = Math.max(0, Math.min(max, Math.round(x)));
+    try { nav.scrollTo({ left: x, behavior: 'smooth' }); } catch (_) { nav.scrollLeft = x; }
+  }
+  function stepBy(dir) {
+    var list = nav.querySelectorAll('.nav-item');
+    if (!list.length) return;
+    var limit = nav.scrollWidth - nav.clientWidth;
+    if (limit <= THRESH) return;
+    var navRect = nav.getBoundingClientRect();
+    var base = navRect.left + (parseFloat(getComputedStyle(nav).paddingLeft) || 0);
+    var idx = 0, i, t, target;
+    for (i = 0; i < list.length; i++) {
+      if (list[i].getBoundingClientRect().left - base <= THRESH) { idx = i; } else { break; }
+    }
+    t = idx + dir;
+    if (t <= 0) { target = 0; }
+    else if (t >= list.length) { target = limit; }
+    else { target = nav.scrollLeft + (list[t].getBoundingClientRect().left - base); }
+    scrollTo(target);
+  }
+  aR.addEventListener('click', function (e) { e.preventDefault(); stepBy(1); });
+  aL.addEventListener('click', function (e) { e.preventDefault(); stepBy(-1); });
+  nav.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  if (window.ResizeObserver) { try { new ResizeObserver(update).observe(nav); } catch (_) {} }
+  document.addEventListener('DOMContentLoaded', update);
+  window.addEventListener('load', update);
+  update();
+  var tries = 0;
+  var timer = setInterval(function () { update(); if (++tries >= 24) clearInterval(timer); }, 500);
+
+  if (ind) {
+    ind.addEventListener('mousedown', function (e) {
+      var max = nav.scrollWidth - nav.clientWidth;
+      if (max <= THRESH) return;
+      var track = nav.clientWidth;
+      var w = ind.offsetWidth || 0;
+      var span = track - w;
+      if (span <= 0) return;
+      e.preventDefault();
+      var sx = e.clientX;
+      var cur = parseFloat(String(ind.style.transform || '').replace(/[^0-9.-]/g, '')) || 0;
+      dragging = true;
+      ind.classList.add('dragging');
+      function mv(ev) {
+        var nx = Math.max(0, Math.min(span, cur + (ev.clientX - sx)));
+        ind.style.transform = 'translateX(' + Math.round(nx) + 'px)';
+        nav.scrollLeft = (nx / span) * (nav.scrollWidth - nav.clientWidth);
+      }
+      function up() {
+        dragging = false;
+        ind.classList.remove('dragging');
+        document.removeEventListener('mousemove', mv);
+        document.removeEventListener('mouseup', up);
+        update();
+      }
+      document.addEventListener('mousemove', mv);
+      document.addEventListener('mouseup', up);
+    });
+  }
+  window.__p4NavScroll = { update: update, nav: nav, ind: ind };
+})();
+
+/* ============================================================
+   ④ 手机端汉堡 → 子系统菜单抽屉
+   ============================================================ */
+(function () {
+  var burger = document.getElementById('shellBurger');
+  var nav = document.getElementById('navMenu');
+  var mask = document.getElementById('shellMask');
+  if (!burger || !nav || !mask) return;
+  function close() { nav.classList.remove('open'); mask.classList.remove('show'); }
+  burger.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    mask.classList.toggle('show', open);
+  });
+  mask.addEventListener('click', close);
+  nav.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.nav-item')) setTimeout(close, 120);
+  });
+})();
+
+/* ============================================================
+   ⑤ 顶部菜单栏交互（壳自身能力）
+   ============================================================ */
+(function () {
+  'use strict';
+  var pop = document.getElementById('mbPop');
+  var mask = document.getElementById('mbMask');
+  var modal = document.getElementById('mbModal');
+  if (!pop || !mask || !modal) return;
+  var mTitle = document.getElementById('mbModalTitle');
+  var mBody = document.getElementById('mbModalBody');
+  var mFt = document.getElementById('mbModalFt');
+  var VERSION = window.__SHELL_VERSION || '0.1.0';
+
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  };
+
+  var MENUS = {
+    edit: [
+      { t: '撤销', k: 'Ctrl+Z', a: 'edit-undo' },
+      { t: '重做', k: 'Ctrl+Y', a: 'edit-redo' },
+      { sep: 1 },
+      { t: '剪切', k: 'Ctrl+X', a: 'edit-cut' },
+      { t: '复制', k: 'Ctrl+C', a: 'edit-copy' },
+      { t: '粘贴', k: 'Ctrl+V', a: 'edit-paste' },
+      { sep: 1 },
+      { t: '全选', k: 'Ctrl+A', a: 'edit-selectAll' }
+    ],
+    win: [{ t: '关闭窗口', k: 'Alt+F4', a: 'win-close' }],
+    help: [
+      { t: '使用文档', k: '', a: 'help-docs' },
+      { t: '诊断工具', k: '', a: 'help-diagnose' },
+      { t: '资源占用', k: '', a: 'help-res' },
+      { sep: 1 },
+      { t: '意见反馈', k: '', a: 'help-feedback' }
+    ],
+    about: [
+      { t: '关于 DaNiu-AI Agents', k: '', a: 'about' },
+      { t: '检查更新...', k: '', a: 'check-update' }
+    ]
+  };
+
+  var openKey = null, openBtn = null;
+
+  function closePop() { pop.hidden = true; openKey = null; if (openBtn) { openBtn.classList.remove('on'); openBtn = null; } }
+  function openPop(key, btn) {
+    var items = MENUS[key] || [];
+    pop.innerHTML = '';
+    items.forEach(function (it) {
+      if (it.sep) { var sp = document.createElement('div'); sp.className = 'mb-sep'; pop.appendChild(sp); return; }
+      var row = document.createElement('div');
+      row.className = 'mb-row';
+      var l = document.createElement('span'); l.textContent = it.t;
+      var r = document.createElement('span'); r.className = 'kbd'; r.textContent = it.k || '';
+      row.appendChild(l); row.appendChild(r);
+      row.addEventListener('click', function () { closePop(); handle(it.a); });
+      pop.appendChild(row);
+    });
+    var r0 = btn.getBoundingClientRect();
+    pop.hidden = false;
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var x = Math.min(r0.left, window.innerWidth - pw - 8);
+    var y = r0.bottom + 4;
+    if (y + ph > window.innerHeight - 8) y = Math.max(8, r0.top - ph - 4);
+    pop.style.left = Math.max(8, x) + 'px';
+    pop.style.top = y + 'px';
+    if (openBtn) openBtn.classList.remove('on');
+    openBtn = btn; btn.classList.add('on');
+    openKey = key;
+  }
+  function showModal(title, html, ft) {
+    mTitle.textContent = title; mBody.innerHTML = html; mFt.innerHTML = ft || '';
+    modal.hidden = false; mask.hidden = false;
+  }
+  function hideModal() { modal.hidden = true; mask.hidden = true; }
+
+  function needDesktop(what, why) {
+    showModal(what + ' · 仅在桌面客户端可用',
+      '<div>这一项是<b>桌面客户端</b>的本机能力，浏览器里的外壳没有对应实现 —— 与其做一个假按钮，不如在这里说清楚。</div>'
+      + (why ? '<div class="mb-note">' + why + '</div>' : ''),
+      '<button type="button" class="mb-btn primary" id="mbOk1">知道了</button>');
+    bindOk();
+  }
+  function bindOk() { var b = document.getElementById('mbOk1'); if (b) b.onclick = hideModal; }
+
+  function handle(a) {
+    switch (a) {
+      case 'about':
+        showModal('关于 DaNiu-AI Agents',
+          '<div class="mb-pre">外壳版本：' + esc(VERSION)
+          + '\n子系统数：' + SUBSYSTEMS.list.length
+          + '\n页面地址：' + esc(location.host + location.pathname)
+          + '\n浏览器：' + esc(navigator.userAgent.length > 90 ? navigator.userAgent.slice(0, 90) + '…' : navigator.userAgent)
+          + '</div>'
+          + '<div class="mb-note">这是一个 <b>可插拔子系统外壳</b>：菜单来自 <code>config/subsystems.json</code>，'
+          + '加一条注册项就能多一个智能体 —— 见 <code>docs/add-a-subsystem.md</code>。</div>',
+          '<button type="button" class="mb-btn primary" id="mbOk1">关闭</button>');
+        bindOk();
+        return;
+
+      case 'check-update':
+        showModal('检查更新', '<div>示例外壳不连线上更新源。</div>'
+          + '<div class="mb-note">接入方可在 <code>config/oem.json</code> 里配自己的更新地址，自行实现 <code>check-update</code>。</div>',
+          '<button type="button" class="mb-btn primary" id="mbOk1">关闭</button>');
+        bindOk();
+        return;
+
+      case 'help-docs':
+        showModal('使用文档', '<div>文档在仓库 <code>docs/</code> 目录：</div>'
+          + '<div class="mb-pre">docs/architecture.md      外壳与顶栏排版基座\ndocs/add-a-subsystem.md   三步加一个子系统\ndocs/subsystem-manifest.md 注册表字段全表\ndocs/theme-and-oem.md     主题 / 品牌 / 多语言</div>',
+          '<button type="button" class="mb-btn primary" id="mbOk1">关闭</button>');
+        bindOk();
+        return;
+
+      case 'help-feedback':
+        showModal('意见反馈',
+          '<div>示例外壳没有线上反馈表单。要提问题请到仓库开 Issue。</div>'
+          + '<div class="mb-pre">' + esc('外壳版本：' + VERSION + '\n页面：' + location.href + '\n时间：' + new Date().toLocaleString('zh-CN')) + '</div>',
+          '<button type="button" class="mb-btn primary" id="mbOk1">关闭</button>');
+        bindOk();
+        return;
+
+      case 'tool-policy':
+        showModal('操作权限 · 桌面客户端能力',
+          '<div>这一项管的是<b>本机</b>的文件读写与命令执行权限：三档模式（每次问 / 危险才问 / 全放行）与 7 项能力逐项开关。</div>'
+          + '<div class="mb-note">外壳本身不跑本机命令；真要做权限闸，请在桌面宿主里接框架的审批闸（<code>dn-approve-gate</code>）。</div>',
+          '<button type="button" class="mb-btn primary" id="mbOk1">知道了</button>');
+        bindOk();
+        return;
+
+      case 'browser':
+        needDesktop('浏览器', '壳内浏览器（Chromium 内核）是桌面宿主的能力；浏览器里这一页本身就是网页。');
+        return;
+
+      case 'edit-undo': case 'edit-redo': case 'edit-cut': case 'edit-copy':
+      case 'edit-paste': case 'edit-selectAll':
+        needDesktop('编辑 · 内容都在子系统 iframe 里，浏览器编辑命令够不到跨文档内容。');
+        return;
+
+      case 'win-close':
+        needDesktop('窗口 · 关闭窗口', '网页没有独立应用窗口，关窗就是关标签页。');
+        return;
+
+      case 'help-diagnose':
+        needDesktop('诊断工具', '诊断工具要读宿主主进程状态与子系统健康度，浏览器拿不到。');
+        return;
+
+      case 'help-res':
+        needDesktop('资源占用', '各子系统进程的真实内存占用来自宿主，浏览器没有这个数据源。');
+        return;
+
+      default:
+        console.warn('[menubar] 未处理的动作:', a);
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.mb-item'), function (btn) {
+    var key = btn.getAttribute('data-menu');
+    var act = btn.getAttribute('data-action');
+    btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (act) { closePop(); handle(act); return; }
+      if (!key) return;
+      if (openKey === key) { closePop(); return; }
+      openPop(key, btn);
+    });
+    if (key) {
+      btn.addEventListener('mouseenter', function () { if (openKey && openKey !== key) openPop(key, btn); });
+    }
+  });
+
+  document.addEventListener('mousedown', function (e) {
+    if (pop.hidden) return;
+    if (e.target === pop || pop.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('.mb-item')) return;
+    closePop();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!modal.hidden) { hideModal(); return; }
+      if (!pop.hidden) { closePop(); }
+    }
+  });
+  document.getElementById('mbModalX').addEventListener('click', hideModal);
+  mask.addEventListener('click', hideModal);
+  window.addEventListener('resize', function () { if (!pop.hidden) closePop(); });
+})();
+
+/* ============================================================
+   ⑥ 启动：读注册表 → 渲染菜单 → 打开第一个子系统
+   ============================================================ */
+window.__SHELL_VERSION = '0.1.0';
+window.__SHELL_BRAND = 'DaNiu-AI';
+window.DaNiuAI = { version: window.__SHELL_VERSION, shell: true };
+
+document.addEventListener('DOMContentLoaded', function () {
+  loadSubsystems().then(function () {
+    var first = SUBSYSTEMS.list[0];
+    if (first) window.loadPage(first.id);
+  });
+});
+</script>
+</body>
+</html>

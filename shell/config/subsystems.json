@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "schema": "daniu-ai-agents/subsystems@1",
+  "subsystems": [
+    {
+      "id": "welcome",
+      "name": "首页",
+      "icon": "fa-home",
+      "path": "subsystems/welcome/index.html",
+      "desc": "外壳的欢迎页，展示菜单与排版基座。",
+      "enabled": true,
+      "order": 1,
+      "public": true
+    },
+    {
+      "id": "how-to-add",
+      "name": "加子系统",
+      "icon": "fa-circle-plus",
+      "path": "subsystems/how-to-add/index.html",
+      "desc": "三步把你自己写的智能体挂进这条顶栏菜单。",
+      "enabled": true,
+      "order": 2,
+      "public": true,
+      "badge": "NEW",
+      "badgeColor": "linear-gradient(135deg,#00e5ff,#7c4dff)"
+    },
+    {
+      "id": "sample-window",
+      "name": "示例子系统",
+      "icon": "fa-window-restore",
+      "path": "subsystems/template/index.html",
+      "desc": "最小可运行子系统（静态页 + 注册项）。",
+      "enabled": true,
+      "order": 3,
+      "public": true
+    }
+  ]
+}

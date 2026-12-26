@@ -1,0 +1,31 @@
+{
+  "name": "daniu-ai-agents",
+  "version": "0.1.0",
+  "description": "DaNiu-AI Agents — the integrated client shell: a pluggable subsystem menu bar (second top bar) where you can add as many agent subsystems as you want.",
+  "license": "Apache-2.0",
+  "private": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "verify": "node scripts/verify.js",
+    "test": "node --test tests/*.test.js",
+    "example": "node examples/minimal-shell/run.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ai-autobuddy/daniu-ai-agents.git"
+  },
+  "homepage": "https://www.daniu-ai.com/",
+  "keywords": [
+    "ai-agent",
+    "subsystem",
+    "shell",
+    "pluggable",
+    "desktop-shell",
+    "menubar",
+    "one-person-company"
+  ],
+  "author": "DaNiu AI <1411631627@qq.com>"
+}

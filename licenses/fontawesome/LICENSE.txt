@@ -1,0 +1,12 @@
+Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com
+
+License - https://fontawesome.com/license/free
+
+The Font Awesome Free license applies as follows:
+  - Icons: CC BY 4.0 License (https://creativecommons.org/licenses/by/4.0/)
+  - Fonts: SIL OFL 1.1 License (https://opensource.org/licenses/OFL-1.1)
+  - Code (CSS/JS): MIT License (https://opensource.org/licenses/MIT)
+
+Copyright 2023 Fonticons, Inc. (https://fontawesome.com)
+
+Attribution: "Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com"

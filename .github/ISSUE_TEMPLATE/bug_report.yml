@@ -1,0 +1,26 @@
+name: 报告问题
+description: 外壳、菜单、路由、主题有异常
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 看到了什么、期望是什么
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: 在哪
+      placeholder: shell/index.html · navMenu · 手机端抽屉…
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 越具体越好
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      placeholder: Node 20 / Chrome 131 / Windows 11

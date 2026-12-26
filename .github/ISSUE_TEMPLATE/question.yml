@@ -1,0 +1,11 @@
+name: 提问
+description: 接入 / 用法上的问题
+labels: [question]
+body:
+  - type: textarea
+    id: q
+    attributes:
+      label: 你的问题
+      description: 先看 docs/add-a-subsystem.md 与 docs/subsystem-manifest.md，可能已经答了
+    validations:
+      required: true

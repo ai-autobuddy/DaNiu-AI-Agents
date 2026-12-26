@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>子系统模板</title>
+<!-- 复制本文件到 subsystems/<你的id>/index.html 改标题与内容，
+     再到 shell/config/subsystems.json 加一条注册项即可。 -->
+<style>
+  :root{--bg:#0a0c15;--panel:rgba(18,20,31,.65);--text:#e8edf5;--dim:#a0a8c0;--accent:#00e5ff;--line:rgba(0,229,255,.15)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);padding:32px 24px;font-family:-apple-system,'Segoe UI','PingFang SC',sans-serif}
+  .wrap{max-width:860px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  h1{font-size:18px;color:var(--accent);margin-bottom:8px}
+  p{color:var(--dim);font-size:13px;line-height:1.8}
+  code{font-family:Consolas,monospace;font-size:12px;color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>子系统模板（示例窗口）</h1>
+    <p>这是一格从小子上去的最小子系统：<b>一个静态页面，零依赖，零构建</b>。
+       换成你自己的内容，它就是你的智能体入口。</p>
+    <p style="margin-top:10px">接入要点：<code>shell/config/subsystems.json</code> 里的 <code>path</code>
+       相对仓库根写（例如 <code>subsystems/my-agent/index.html</code>）。</p>
+  </div>
+</div>
+</body>
+</html>

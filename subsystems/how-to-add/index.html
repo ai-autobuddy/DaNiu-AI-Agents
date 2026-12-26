@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>加子系统 · DaNiu-AI Agents</title>
+<link rel="stylesheet" href="../../shell/assets/fontawesome/css/all.min.css">
+<style>
+  :root{--bg:#0a0c15;--panel:rgba(18,20,31,.65);--text:#e8edf5;--dim:#a0a8c0;--accent:#00e5ff;--line:rgba(0,229,255,.15)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);padding:32px 24px;font-family:-apple-system,'Segoe UI','PingFang SC',sans-serif}
+  .wrap{max-width:860px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  h1{font-size:18px;color:var(--accent);margin-bottom:10px}
+  ol{margin:12px 0 0 18px;color:var(--dim);font-size:13px;line-height:2}
+  li b{color:var(--text)}
+  code{font-family:Consolas,monospace;font-size:12px;color:var(--accent)}
+  pre{margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,.04);
+    border:1px solid var(--line);font-family:Consolas,monospace;font-size:11.5px;line-height:1.7;overflow:auto}
+  p{color:var(--dim);font-size:13px;line-height:1.8;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>把你自己写的智能体挂进顶栏</h1>
+    <ol>
+      <li><b>建目录：</b><code>subsystems/&lt;你的id&gt;/index.html</code>（纯静态即可，无需构建）</li>
+      <li><b>注册：</b>在 <code>shell/config/subsystems.json</code> 的 <code>subsystems</code> 数组里加一条（必填 <code>id</code> / <code>name</code> / <code>path</code>）</li>
+      <li><b>刷新外壳：</b>新页面就能从顶栏菜单点开了</li>
+    </ol>
+    <pre>{
+  "id": "my-agent",
+  "name": "我的智能体",
+  "icon": "fa-robot",          // Font Awesome 图标名
+  "path": "subsystems/my-agent/index.html",
+  "desc": "一句话说明它干什么（悬停提示）",
+  "enabled": true,
+  "order": 4,                 // 越小越靠左
+  "public": true              // true = 免授权直接解锁
+}</pre>
+    <p>可选字段：<code>badge</code>（右上角小标）、<code>badgeColor</code>、<code>cmd</code>（指挥提示词，交给模型调用时用）。
+       完整字段表见 <code>docs/subsystem-manifest.md</code>；排版与层级规则见 <code>docs/architecture.md</code>。</p>
+  </div>
+</div>
+</body>
+</html>
