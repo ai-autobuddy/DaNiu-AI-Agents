@@ -8,6 +8,8 @@
      再到 shell/config/subsystems.json 加一条注册项即可。 -->
 <style>
   :root{--bg:#0a0c15;--panel:rgba(18,20,31,.65);--text:#e8edf5;--dim:#a0a8c0;--accent:#00e5ff;--line:rgba(0,229,255,.15)}
+  /* 浅色变量：外壳换档时会同步给同源 iframe（见 shell/js/theme.js 的 broadcast） */
+  html[data-theme="light"]{--bg:#f6f8fc;--panel:rgba(255,255,255,.92);--text:#1b2330;--dim:#5a6b82;--accent:#0a84ff;--line:rgba(10,132,255,.22)}
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:var(--bg);color:var(--text);padding:32px 24px;font-family:-apple-system,'Segoe UI','PingFang SC',sans-serif}
   .wrap{max-width:860px;margin:0 auto}

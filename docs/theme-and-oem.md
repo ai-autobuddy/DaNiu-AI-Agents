@@ -23,6 +23,23 @@ Theme.init();           // 启动时按记忆应用 —— 外壳 shell/index.ht
 > 外壳页的加载顺序是：`js/theme.js` → `shared/js/event-bus.js` → `shared/js/i18n.js` → `Theme.init()`，
 > 所以在任何业务脚本里都能直接 `Theme.apply('light')`。
 
+### 主题会跟着进子系统
+
+`Theme.apply()` 除了改外壳自己的 `data-theme`，还会**广播给所有 iframe 里的子系统页**：
+
+| 情况 | 怎么同步 |
+|---|---|
+| 同源 iframe（`subsystems/...`） | 直接写它的 `documentElement[data-theme]`；iframe 晚加载时在 `load` 事件补一次 |
+| 跨源 iframe | `postMessage({type:'daniuai:theme', theme, mode})`，对方自己监听即可 |
+
+子系统页想跟着换色，只需在自己的 `<style>` 里写一组浅色变量：
+
+```css
+html[data-theme="light"]{ --bg:#f6f8fc; --text:#1b2330; --dim:#5a6b82; --accent:#0a84ff; }
+```
+
+不写也不会坏 —— 只是那页保持它自己的配色。
+
 主题实现是**CSS 变量**：`--bg` `--bg-2` `--text` `--text-dim` `--accent` `--accent-2` `--line` `--line-soft` `--radius`。
 要加自己的主题：在 `shell/index.html` 的 `<style>` 里加一条 `html[data-theme="xxx"]{ --bg:…; --text:…; }`，再在 `THEMES` 数组里登记即可。
 

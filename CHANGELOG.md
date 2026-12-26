@@ -13,7 +13,7 @@
 ▪ `shell/` 外壳：顶部菜单栏（浏览器 / 操作权限 / 编辑 / 窗口 / 帮助 / 关于）＋ 子系统菜单栏 `navMenu` ＋ iframe 视图区
 ▪ 子系统注册表 `shell/config/subsystems.json`（`id / name / icon / path / desc / enabled / order / badge / badgeColor / public / cmd`）
 ▪ 顶栏菜单横向滚动三件套：自绘指示条 `.nav-ind`（可拖拽）＋ 左右渐隐箭头 ＋ 手机端汉堡抽屉
-▪ 主题 5 档（`shell/js/theme.js`）；最小 i18n（`shell/shared/js/i18n.js`）；事件总线（`shell/shared/js/event-bus.js`）
+▪ 主题 5 档（`shell/js/theme.js`）—— 换档会同步广播给 iframe 里的子系统页；最小 i18n（`shell/shared/js/i18n.js`）；事件总线（`shell/shared/js/event-bus.js`）
 ▪ 示例子系统：`welcome` / `how-to-add` / `template` / `preview`
 ▪ 文档：`docs/architecture.md` · `add-a-subsystem.md` · `subsystem-manifest.md` · `theme-and-oem.md`
 ▪ 本地 Font Awesome Free 6.5.1（离线可用）

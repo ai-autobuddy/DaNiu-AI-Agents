@@ -31,6 +31,16 @@ English ｜ [简体中文](README.md)
 
 The menu bar is **single-line, no wrapping, horizontally scrollable**: add one entry to `config/subsystems.json` and the top bar gains one slot — without touching a single line of JS.
 
+### Screenshots (light theme)
+
+| Shell main view | Switching to another subsystem |
+| --- | --- |
+| ![shell light](docs/images/shell-light.png) | ![subsystem switch](docs/images/shell-subsystem-switch.png) |
+
+| Mobile drawer (<=760px) |
+| --- |
+| ![mobile drawer](docs/images/shell-mobile-drawer.png) |
+
 ---
 
 ## Quick start (<= 2 minutes)

@@ -31,6 +31,16 @@
 
 菜单栏是**单行、不换行、可横滚**的：`config/subsystems.json` 里加一条，顶栏自动多一格，不用改一行 JS。
 
+### 实拍截图（浅色主题）
+
+| 外壳主视图 | 点开另一个子系统 |
+| --- | --- |
+| ![shell light](docs/images/shell-light.png) | ![subsystem switch](docs/images/shell-subsystem-switch.png) |
+
+| 手机端抽屉（≤760px） |
+| --- |
+| ![mobile drawer](docs/images/shell-mobile-drawer.png) |
+
 ---
 
 ## 快速开始（≤ 2 分钟）

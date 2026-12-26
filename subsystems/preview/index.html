@@ -6,6 +6,8 @@
 <title>预览</title>
 <style>
   :root{--bg:#0a0c15;--text:#e8edf5;--dim:#a0a8c0;--accent:#00e5ff;--line:rgba(0,229,255,.15)}
+  /* 浅色变量：外壳换档时会同步给同源 iframe（见 shell/js/theme.js 的 broadcast） */
+  html[data-theme="light"]{--bg:#f6f8fc;--text:#1b2330;--dim:#5a6b82;--accent:#0a84ff;--line:rgba(10,132,255,.22)}
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;
     height:100vh;font-family:-apple-system,'Segoe UI','PingFang SC',sans-serif;padding:24px}
