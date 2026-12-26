@@ -503,7 +503,7 @@ Once connected, the building turns from "a row of clickable pages" into **a sche
 
 | Path | Contents | Count |
 | --- | --- | --- |
-| `shell/` | The shell: `index.html` (top bar + menu + routing + theme variables), `config/` (registry, OEM), `js/theme.js`, `shared/js/` (i18n, event-bus), `locales/` (three languages), `assets/` (logo + local Font Awesome) | 1 page + 5 scripts |
+| `shell/` | The shell: `index.html` (top bar + menu + routing + theme variables), `config/` (registry, OEM), `js/theme.js`, `shared/js/` (i18n, event-bus), `locales/` (three languages), `assets/` (logo + local Font Awesome) | 1 page + 3 scripts |
 | `subsystems/` | Sample subsystems: `welcome` (home), `how-to-add` (guide), `template` (minimal), `preview` (locked placeholder) | 4 |
 | `docs/` | [Doc index](docs/README.md) + architecture / add-a-subsystem / manifest / theme-and-oem + 3 screenshots | 5 docs + 3 images |
 | `examples/minimal-shell/` | Minimal runnable example: `run.js` prints the menu preview | 2 |

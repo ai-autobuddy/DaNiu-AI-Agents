@@ -503,7 +503,7 @@ I18n.t('common.ok', 'Got it');     // 取不到就回退到第二参
 
 | 路径 | 内容 | 数量 |
 | --- | --- | --- |
-| `shell/` | 外壳：`index.html`（顶栏 ＋ 菜单 ＋ 路由 ＋ 主题变量）、`config/`（注册表 · OEM）、`js/theme.js`、`shared/js/`（i18n · event-bus）、`locales/`（三语）、`assets/`（logo ＋ 本地 Font Awesome） | 1 页 ＋ 5 脚本 |
+| `shell/` | 外壳：`index.html`（顶栏 ＋ 菜单 ＋ 路由 ＋ 主题变量）、`config/`（注册表 · OEM）、`js/theme.js`、`shared/js/`（i18n · event-bus）、`locales/`（三语）、`assets/`（logo ＋ 本地 Font Awesome） | 1 页 ＋ 3 脚本 |
 | `subsystems/` | 示例子系统：`welcome`（首页）・ `how-to-add`（加子系统指引）・ `template`（最小模板）・ `preview`（未解锁占位页） | 4 个 |
 | `docs/` | [文档索引](docs/README.md) ＋ 架构 / 加子系统 / 注册表字段 / 主题与 OEM ＋ 3 张实拍 | 5 篇 ＋ 3 图 |
 | `examples/minimal-shell/` | 最小可运行示例：`run.js` 打印顶栏菜单预览 | 2 |
